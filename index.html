@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>バレーチーム分けPro</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f0f4f8; padding: 20px; color: #333; }
+        .container { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #0056b3; font-size: 28px; margin-bottom: 20px; }
+        .section { margin-bottom: 25px; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 5px solid #0056b3; }
+        h2 { font-size: 20px; margin-top: 0; margin-bottom: 10px; }
+        input[type="text"] { width: 80px; padding: 8px; font-size: 18px; margin: 5px; border: 1px solid #ccc; border-radius: 5px; text-align: center; }
+        .btn { display: block; width: 100%; padding: 15px; font-size: 20px; font-weight: bold; background-color: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 15px; text-align: center; }
+        .btn-add { background-color: #007bff; width: auto; display: inline-block; padding: 8px 15px; font-size: 16px; margin-top: 5px; }
+        .pair-row { margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+        .result-box { margin-top: 20px; padding: 15px; background: #e9ecef; border-radius: 8px; font-size: 22px; font-weight: bold; white-space: pre-wrap; line-height: 1.6; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🏐 チーム分け Pro</h1>
+    <div class="section">
+        <h2>① メンバーの名前</h2>
+        <div id="member-container">
+            <input type="text" class="member-input" placeholder="名前1"><input type="text" class="member-input" placeholder="名前2"><input type="text" class="member-input" placeholder="名前3"><input type="text" class="member-input" placeholder="名前4"><input type="text" class="member-input" placeholder="名前5"><input type="text" class="member-input" placeholder="名前6">
+        </div>
+        <button class="btn btn-add" onclick="addMemberInput()">＋ メンバー枠を追加</button>
+    </div>
+    <div class="section">
+        <h2>② 必須ペア（同じチーム 5枠）</h2>
+        <div id="must-container"></div>
+    </div>
+    <div class="section">
+        <h2>③ 禁止ペア（別のチーム 5枠）</h2>
+        <div id="cant-container"></div>
+    </div>
+    <button class="btn" onclick="shuffleTeams()">チームを分ける！</button>
+    <div class="result-box" id="result" style="display:none;"></div>
+</div>
+<script>
+    window.onload = function() {
+        const mustCont = document.getElementById('must-container');
+        const cantCont = document.getElementById('cant-container');
+        for(let i=1; i<=5; i++) {
+            mustCont.innerHTML += `<div class="pair-row"><span>枠${i}:</span><div><input type="text" class="must-a" placeholder="人A"> ＝ <input type="text" class="must-b" placeholder="人B"></div></div>`;
+            cantCont.innerHTML += `<div class="pair-row"><span>枠${i}:</span><div><input type="text" class="cant-a" placeholder="人A"> ✖ <input type="text" class="cant-b" placeholder="人B"></div></div>`;
+        }
+    }
+    function addMemberInput() {
+        const container = document.getElementById('member-container');
+        const count = container.getElementsByTagName('input').length + 1;
+        if(count <= 30) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'member-input';
+            input.placeholder = '名前' + count;
+            container.appendChild(input);
+        }
+    }
+    function shuffleTeams() {
+        let members = [];
+        document.querySelectorAll('.member-input').forEach(input => {
+            if(input.value.trim() !== "") members.push(input.value.trim());
+        });
+        if(members.length < 3) { alert("メンバーを3人以上入力してください。"); return; }
+        let mustPairs = [];
+        for(let i=0; i<5; i++) {
+            let a = document.querySelectorAll('.must-a')[i].value.trim();
+            let b = document.querySelectorAll('.must-b')[i].value.trim();
+            if(a && b) mustPairs.push([a, b]);
+        }
+        let cantPairs = [];
+        for(let i=0; i<5; i++) {
+            let a = document.querySelectorAll('.cant-a')[i].value.trim();
+            let b = document.querySelectorAll('.cant-b')[i].value.trim();
+            if(a && b) cantPairs.push([a, b]);
+        }
+        let success = false; let teams = { A: [], B: [], C: [] };
+        for (let attempt = 0; attempt < 1000; attempt++) {
+            let shuffled = [...members].sort(() => Math.random() - 0.5);
+            teams = { A: [], B: [], C: [] };
+            shuffled.forEach((m, idx) => {
+                if (idx % 3 === 0) teams.A.push(m);
+                else if (idx % 3 === 1) teams.B.push(m);
+                else teams.C.push(m);
+            });
+            let ok = true;
+            for (let pair of mustPairs) {
+                if ((teams.A.includes(pair[0]) && !teams.A.includes(pair[1])) || (teams.B.includes(pair[0]) && !teams.B.includes(pair[1])) || (teams.C.includes(pair[0]) && !teams.C.includes(pair[1]))) { ok = false; break; }
+            }
+            if (!ok) continue;
+            for (let pair of cantPairs) {
+                if ((teams.A.includes(pair[0]) && teams.A.includes(pair[1])) || (teams.B.includes(pair[0]) && teams.B.includes(pair[1])) || (teams.C.includes(pair[0]) && teams.C.includes(pair[1]))) { ok = false; break; }
+            }
+            if (ok) { success = true; break; }
+        }
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = "block";
+        if (success) { resultDiv.innerHTML = `【チーム分け結果】\n\n🔵 Aチーム:\n${teams.A.join(', ')}\n\n🔴 Bチーム:\n${teams.B.join(', ')}\n\n🟢 Cチーム:\n${teams.C.join(', ')}`; } else { resultDiv.innerHTML = `⚠️ 条件が厳しすぎてチームが組めませんでした。`; }
+    }
+</script>
+</body>
+</html>
