@@ -3,67 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>バレーチーム分けPro</title>
+    <title>バレーチーム分けPro Max</title>
     <style>
-        body { font-family: sans-serif; background-color: #f0f4f8; padding: 20px; color: #333; }
-        .container { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        h1 { text-align: center; color: #0056b3; font-size: 28px; margin-bottom: 20px; }
-        .section { margin-bottom: 25px; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 5px solid #0056b3; }
-        h2 { font-size: 20px; margin-top: 0; margin-bottom: 10px; }
-        input[type="text"] { width: 80px; padding: 8px; font-size: 18px; margin: 5px; border: 1px solid #ccc; border-radius: 5px; text-align: center; }
-        .btn { display: block; width: 100%; padding: 15px; font-size: 20px; font-weight: bold; background-color: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 15px; text-align: center; }
-        .btn-add { background-color: #007bff; width: auto; display: inline-block; padding: 8px 15px; font-size: 16px; margin-top: 5px; }
-        .pair-row { margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
-        .result-box { margin-top: 20px; padding: 15px; background: #e9ecef; border-radius: 8px; font-size: 22px; font-weight: bold; white-space: pre-wrap; line-height: 1.6; }
+        body { font-family: sans-serif; background-color: #f0f4f8; padding: 15px; color: #333; max-width: 600px; margin: 0 auto; }
+        .container { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #0056b3; font-size: 26px; margin-bottom: 15px; margin-top: 5px; }
+        .section { margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 5px solid #0056b3; }
+        h2 { font-size: 18px; margin-top: 0; margin-bottom: 5px; color: #0056b3; }
+        .hint { font-size: 12px; color: #666; margin-bottom: 10px; display: block; }
+        .member-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+        .member-item { display: flex; align-items: center; background: #e9ecef; padding: 4px 8px; border-radius: 5px; }
+        .member-item input[type="text"] { width: 80px; padding: 6px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; text-align: center; }
+        .member-item input[type="checkbox"] { margin-right: 5px; transform: scale(1.2); }
+        .btn { display: block; width: 100%; padding: 12px; font-size: 18px; font-weight: bold; color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px; text-align: center; box-sizing: border-box; }
+        .btn-add { background-color: #007bff; width: auto; font-size: 14px; padding: 6px 12px; margin-top: 10px; }
+        .btn-clear { background-color: #6c757d; width: auto; font-size: 14px; padding: 6px 12px; margin-top: 10px; float: right; }
+        .btn-shuffle { background-color: #28a745; font-size: 20px; padding: 15px; margin-top: 20px; }
+        .btn-line { background-color: #06C755; font-size: 16px; margin-top: 15px; display: none; }
+        .pair-row { margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+        .pair-inputs input { width: 70px; padding: 6px; font-size: 15px; border: 1px solid #ccc; border-radius: 4px; text-align: center; }
+        .result-box { margin-top: 20px; padding: 15px; background: #e9ecef; border-radius: 8px; font-size: 20px; font-weight: bold; white-space: pre-wrap; line-height: 1.5; border: 2px dashed #0056b3; }
+        .clearfix::after { content: ""; clear: both; display: table; }
     </style>
 </head>
 <body>
 <div class="container">
-    <h1>🏐 チーム分け Pro</h1>
-    <div class="section">
-        <h2>① メンバーの名前</h2>
-        <div id="member-container">
-            <input type="text" class="member-input" placeholder="名前1"><input type="text" class="member-input" placeholder="名前2"><input type="text" class="member-input" placeholder="名前3"><input type="text" class="member-input" placeholder="名前4"><input type="text" class="member-input" placeholder="名前5"><input type="text" class="member-input" placeholder="名前6">
-        </div>
-        <button class="btn btn-add" onclick="addMemberInput()">＋ メンバー枠を追加</button>
+    <h1>🏐 チーム分け Pro Max</h1>
+    
+    <div class="section clearfix">
+        <h2>① メンバー名 と 出欠</h2>
+        <span class="hint">※名前の後ろに「(セ)」を入れるとセッター等が各チームに分散します（例: タナカ(セ) ）</span>
+        <div id="member-container" class="member-grid"></div>
+        <button class="btn btn-add" onclick="addMemberInput('', true)">＋ メンバー枠追加</button>
+        <button class="btn btn-clear" onclick="clearAllData()">データ全消去</button>
     </div>
+
     <div class="section">
         <h2>② 必須ペア（同じチーム 5枠）</h2>
         <div id="must-container"></div>
     </div>
+
     <div class="section">
         <h2>③ 禁止ペア（別のチーム 5枠）</h2>
         <div id="cant-container"></div>
     </div>
-    <button class="btn" onclick="shuffleTeams()">チームを分ける！</button>
+
+    <button class="btn btn-shuffle" onclick="shuffleTeams()">チームを分ける！</button>
+    
     <div class="result-box" id="result" style="display:none;"></div>
+    <button class="btn btn-line" id="line-btn" onclick="copyForLine()">📋 結果をコピーしてLINEに送る</button>
 </div>
+
 <script>
+    const STORAGE_KEY = 'volley_team_data';
+
     window.onload = function() {
+        loadData();
+        // 初回起動で空なら6枠作る
+        const container = document.getElementById('member-container');
+        if (container.getElementsByTagName('input').length === 0) {
+            for(let i=1; i<=6; i++) addMemberInput('', true);
+        }
+        buildPairs();
+        loadPairsData();
+    }
+
+    function buildPairs() {
         const mustCont = document.getElementById('must-container');
         const cantCont = document.getElementById('cant-container');
+        mustCont.innerHTML = '';
+        cantCont.innerHTML = '';
         for(let i=1; i<=5; i++) {
-            mustCont.innerHTML += `<div class="pair-row"><span>枠${i}:</span><div><input type="text" class="must-a" placeholder="人A"> ＝ <input type="text" class="must-b" placeholder="人B"></div></div>`;
-            cantCont.innerHTML += `<div class="pair-row"><span>枠${i}:</span><div><input type="text" class="cant-a" placeholder="人A"> ✖ <input type="text" class="cant-b" placeholder="人B"></div></div>`;
+            mustCont.innerHTML += `<div class="pair-row"><span>枠${i}:</span><div class="pair-inputs"><input type="text" class="must-a" onchange="savePairsData()"> ＝ <input type="text" class="must-b" onchange="savePairsData()"></div></div>`;
+            cantCont.innerHTML += `<div class="pair-row"><span>枠${i}:</span><div class="pair-inputs"><input type="text" class="cant-a" onchange="savePairsData()"> ✖ <input type="text" class="cant-b" onchange="savePairsData()"></div></div>`;
         }
     }
-    function addMemberInput() {
+
+    function addMemberInput(name = '', checked = true) {
         const container = document.getElementById('member-container');
-        const count = container.getElementsByTagName('input').length + 1;
-        if(count <= 30) {
-            const input = document.createElement('input');
-            input.type = 'text';
-            input.className = 'member-input';
-            input.placeholder = '名前' + count;
-            container.appendChild(input);
+        const count = container.children.length + 1;
+        if(count > 35) return;
+
+        const div = document.createElement('div');
+        div.className = 'member-item';
+        
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = checked;
+        chk.onchange = saveMemberData;
+
+        const txt = document.createElement('input');
+        txt.type = 'text';
+        txt.placeholder = '名前' + count;
+        txt.value = name;
+        txt.onchange = saveMemberData;
+
+        div.appendChild(chk);
+        div.appendChild(txt);
+        container.appendChild(div);
+    }
+
+    function saveMemberData() {
+        let data = [];
+        document.querySelectorAll('.member-item').forEach(item => {
+            let chk = item.querySelector('input[type="checkbox"]').checked;
+            let txt = item.querySelector('input[type="text"]').value.trim();
+            if(txt !== "") data.push({name: txt, present: chk});
+        });
+        localStorage.setItem(STORAGE_KEY + '_members', JSON.stringify(data));
+    }
+
+    function loadData() {
+        let raw = localStorage.getItem(STORAGE_KEY + '_members');
+        if(raw) {
+            let data = JSON.parse(raw);
+            data.forEach(item => addMemberInput(item.name, item.present));
         }
     }
+
+    function savePairsData() {
+        let must = []; let cant = [];
+        for(let i=0; i<5; i++) {
+            must.push([document.querySelectorAll('.must-a')[i].value.trim(), document.querySelectorAll('.must-b')[i].value.trim()]);
+            cant.push([document.querySelectorAll('.cant-a')[i].value.trim(), document.querySelectorAll('.cant-b')[i].value.trim()]);
+        }
+        localStorage.setItem(STORAGE_KEY + '_must', JSON.stringify(must));
+        localStorage.setItem(STORAGE_KEY + '_cant', JSON.stringify(cant));
+    }
+
+    function loadPairsData() {
+        let rawMust = localStorage.getItem(STORAGE_KEY + '_must');
+        let rawCant = localStorage.getItem(STORAGE_KEY + '_cant');
+        if(rawMust) {
+            let must = JSON.parse(rawMust);
+            must.forEach((p, i) => {
+                if(document.querySelectorAll('.must-a')[i]) {
+                    document.querySelectorAll('.must-a')[i].value = p[0];
+                    document.querySelectorAll('.must-b')[i].value = p[1];
+                }
+            });
+        }
+        if(rawCant) {
+            let cant = JSON.parse(rawCant);
+            cant.forEach((p, i) => {
+                if(document.querySelectorAll('.cant-a')[i]) {
+                    document.querySelectorAll('.cant-a')[i].value = p[0];
+                    document.querySelectorAll('.cant-b')[i].value = p[1];
+                }
+            });
+        }
+    }
+
+    function clearAllData() {
+        if(confirm("入力した名前やペアの設定をすべて消去しますか？")) {
+            localStorage.clear();
+            document.getElementById('member-container').innerHTML = '';
+            for(let i=1; i<=6; i++) addMemberInput('', true);
+            buildPairs();
+            document.getElementById('result').style.display = "none";
+            document.getElementById('line-btn').style.display = "none";
+        }
+    }
+
+    let lastResultText = "";
+
     function shuffleTeams() {
-        let members = [];
-        document.querySelectorAll('.member-input').forEach(input => {
-            if(input.value.trim() !== "") members.push(input.value.trim());
+        saveMemberData();
+        savePairsData();
+
+        let specials = []; let regulars = [];
+        document.querySelectorAll('.member-item').forEach(item => {
+            let chk = item.querySelector('input[type="checkbox"]').checked;
+            let txt = item.querySelector('input[type="text"]').value.trim();
+            if(txt !== "" && chk) {
+                if(txt.includes("(セ)") || txt.includes("（セ）")) specials.push(txt);
+                else regulars.push(txt);
+            }
         });
-        if(members.length < 3) { alert("メンバーを3人以上入力してください。"); return; }
+
+        let totalCount = specials.length + regulars.length;
+        if(totalCount < 3) { alert("チェックの入ったメンバーを3人以上に入してください。"); return; }
+
         let mustPairs = [];
         for(let i=0; i<5; i++) {
             let a = document.querySelectorAll('.must-a')[i].value.trim();
@@ -76,29 +196,27 @@
             let b = document.querySelectorAll('.cant-b')[i].value.trim();
             if(a && b) cantPairs.push([a, b]);
         }
+
         let success = false; let teams = { A: [], B: [], C: [] };
-        for (let attempt = 0; attempt < 1000; attempt++) {
-            let shuffled = [...members].sort(() => Math.random() - 0.5);
+
+        for (let attempt = 0; attempt < 1500; attempt++) {
+            specials.sort(() => Math.random() - 0.5);
+            regulars.sort(() => Math.random() - 0.5);
             teams = { A: [], B: [], C: [] };
-            shuffled.forEach((m, idx) => {
+
+            specials.forEach((m, idx) => {
                 if (idx % 3 === 0) teams.A.push(m);
                 else if (idx % 3 === 1) teams.B.push(m);
                 else teams.C.push(m);
             });
+
+            regulars.forEach((m) => {
+                let counts = [
+                    { name: 'A', len: teams.A.length },
+                    { name: 'B', len: teams.B.length },
+                    { name: 'C', len: teams.C.length }
+                ].sort((x, y) => x.len - y.len);
+                teams[counts[0].name].push(m);
+            });
+
             let ok = true;
-            for (let pair of mustPairs) {
-                if ((teams.A.includes(pair[0]) && !teams.A.includes(pair[1])) || (teams.B.includes(pair[0]) && !teams.B.includes(pair[1])) || (teams.C.includes(pair[0]) && !teams.C.includes(pair[1]))) { ok = false; break; }
-            }
-            if (!ok) continue;
-            for (let pair of cantPairs) {
-                if ((teams.A.includes(pair[0]) && teams.A.includes(pair[1])) || (teams.B.includes(pair[0]) && teams.B.includes(pair[1])) || (teams.C.includes(pair[0]) && teams.C.includes(pair[1]))) { ok = false; break; }
-            }
-            if (ok) { success = true; break; }
-        }
-        const resultDiv = document.getElementById('result');
-        resultDiv.style.display = "block";
-        if (success) { resultDiv.innerHTML = `【チーム分け結果】\n\n🔵 Aチーム:\n${teams.A.join(', ')}\n\n🔴 Bチーム:\n${teams.B.join(', ')}\n\n🟢 Cチーム:\n${teams.C.join(', ')}`; } else { resultDiv.innerHTML = `⚠️ 条件が厳しすぎてチームが組めませんでした。`; }
-    }
-</script>
-</body>
-</html>
